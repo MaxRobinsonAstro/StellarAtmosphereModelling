@@ -111,11 +111,11 @@ for i in range(len(model)):
 
 plt.figure(figsize=(12,5))
 plt.plot(lam_R,model, c = 'cyan', lw = 0.04, alpha = 0.5)
-plt.plot(wave,flux_phot, c = 'red', lw = 0.75, alpha = 0.5)
+plt.plot(wave,flux_phot, c = 'indigo', lw = 0.75, alpha = 0.5)
 
 plt.ylim(0,1.5e-12)
 #ax1.axvline(364.7, linewidth = 0.5, c = 'r')
-plt.xlim(300,600)
+plt.xlim(300,2500)
 plt.xlabel(r'Wavelength (nm)')
 plt.ylabel(r'Flux ($erg\ cm^{-2} s^{-1} \AA^{-1}$)')
 

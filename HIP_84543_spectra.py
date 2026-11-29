@@ -121,7 +121,7 @@ with open(output_file , 'w') as f:
 model = np.loadtxt("OneDrive - Maynooth University/Project/HIP_84543/mp_t6500_g+4.5_m+0.00_a+0.00_c+0.00_v0_r10000_resam.txt") * 2 * 1e-19 #bosz model
 lam = np.loadtxt("OneDrive - Maynooth University/Project/HIP_84543/bosz2024_wave_r10000.txt") / 10 #converting to nm
 
-plt.style.use('dark_background')
+plt.style.use('default')
 plt.rcParams.update({
     'text.usetex' : True,
     'font.family' : 'serif',

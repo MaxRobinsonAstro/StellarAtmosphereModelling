@@ -9,7 +9,6 @@ import sys
 sys.path.append(r'GitHub/StellarAtmosphereModelling')
 from Selection import df0
 from scipy import stats
-from labellines import labelLines
 
 h = 6.62607015e-27  # in erg cgs
 c = 2.99792458e10  
@@ -239,7 +238,7 @@ plt.xlabel(r'Wavelength (nm)')
 plt.ylabel(r'Flux ($erg\ cm^{-2} s^{-1} \AA^{-1}$)')
 plt.legend(fontsize = 'x-small', loc = 'upper right')
 
-plt.savefig("GitHub/StellarAtmosphereModelling/figures/HIP_40594_Balmer_jump_corrections.svg")
+plt.savefig("GitHub/StellarAtmosphereModelling/figures/HIP_40594_Balmer_jump_corrections.svg", bbox_inches = 'tight')
 
 fig, ax1 = plt.subplots(figsize=(10,5))
 colours1 = ['red', 'blue', 'green']
@@ -255,5 +254,20 @@ ax1.set_xlim(0, 900)
 ax1.set_xlabel(r'Wavelength (nm)')
 ax1.set_ylabel(r'Flux ($erg\ cm^{-2} s^{-1} \AA^{-1}$)')
 ax1.legend()
+
+
+flux_binned, wave_binned, binnumber = stats.binned_statistic(wave, flux_slitloss, bins = 3000, statistic = 'mean')
+
+for j in range(len(wave_binned) - 1):
+    wave_binned[j] = (wave_binned[j] + wave_binned[j+1]) / 2
+wave_binned = wave_binned[:-1]
+
+fig, ax1 = plt.subplots(figsize=(15,5))
+ax1.plot(wave_binned, flux_binned, color = 'indigo', lw = '0.8')
+ax1.set_xscale('log')
+ax1.axis('off')
+ax1.set_xlim(300, 2400)
+ax1.set_ylim(0,1e-11)
+plt.savefig("GitHub/StellarAtmosphereModelling/figures/HIP_40594_spectra_noaxes.svg", bbox_inches = 'tight')
 
 plt.show()
