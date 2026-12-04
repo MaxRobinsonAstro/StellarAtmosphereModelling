@@ -76,15 +76,19 @@ plt.rcParams.update({
 
 
 colours = ['blue','green','red']
+text = ['UVB', 'VIS', 'NIR']
 plt.figure(figsize=(12,5))
 for i in range(3):
-    plt.plot(waves[i],fluxes[i],linewidth = 0.1, alpha = 0.8, color = colours[i])
+    plt.plot(waves[i],fluxes[i],linewidth = 0.1, color = colours[i])
+    plt.axvspan(waves[i][0], waves[i][-1], color = colours[i], alpha = 0.1)
+    mid = (waves[i][0] + waves[i][-1]) / 2
+    plt.text(mid, 7.5e-12, text[i], horizontalalignment = 'center', color = colours[i])
 plt.ylim(0,8e-12)
 plt.xlim(200,2500)
 plt.xlabel(r'Wavelength (nm)')
 plt.ylabel(r'Flux ($erg\ cm^{-2} s^{-1} \AA^{-1}$)')
 
-plt.savefig("GitHub/StellarAtmosphereModelling/figures/HIP_40594_separate_before_slit")
+plt.savefig("GitHub/StellarAtmosphereModelling/figures/HIP_40594_separate_before_slit.svg", bbox_inches = 'tight')
 
 arg1 = np.argmin(np.abs(waves[1] - waves[0][-1])) #index of VIS arm with same wavelength as last wavelength of UVB arm
 waves[1] = waves[1][arg1:] #all VIS arrays from arg1 onward

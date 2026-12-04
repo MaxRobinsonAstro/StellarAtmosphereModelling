@@ -34,8 +34,8 @@ plt.text(1200, 1e15, r'$F(\lambda, T) = \frac{2hc^2}{\lambda ^5} \frac{1}{e^{\fr
 plt.yscale('log')
 plt.ylim(0.7e13,6e15)
 plt.xlim(0,2500)
-plt.xlabel(r'Wavelength (nm)')
-plt.ylabel(r'Flux (arb units)')
+plt.xlabel(r'$\lambda$ (nm)')
+plt.ylabel(r'$log(F(\lambda, T))$ (arb units)')
 
 plt.savefig("GitHub/StellarAtmosphereModelling/figures/Blackbodies.svg", bbox_inches = 'tight')
 
