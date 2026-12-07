@@ -179,7 +179,7 @@ for name in df['Name']:
     print(f'Vmag: {magV}')
     print(f'Rmag: {magR}')
 
-    S = 10**(-0.4 * (np.abs(B_mag - magB)))
+    S = 10**(-0.4 * (B_mag - magB))
     flux_phot = flux_slitloss * S
     flux_binned_phot = flux_binned * S
     fluxes_phot = [[a * S for a in fluxes_slitloss[b]] for b in range(len(fluxes_slitloss))]
@@ -194,7 +194,7 @@ for name in df['Name']:
 
     wave_planck = np.linspace(10,2500,1000)
 
-    maxi = 1.2 * np.max(fluxes[0])
+    maxi = 1.2 * np.max(fluxes_phot[0])
 
     fig, ax1 = plt.subplots(figsize=(10,5))
     ax2 = ax1.twinx()
@@ -215,9 +215,10 @@ for name in df['Name']:
     ax2.set_ylabel(r'Filter Transmission')
     ax1.legend(loc = 'upper right')
     ax2.legend()
+    ax1.title(f'{SpType} type star {name}')
 
     count += 1
-    if count > 15:
+    if count > 5:
         sys.exit()
 plt.show()
 
