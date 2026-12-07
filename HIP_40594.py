@@ -9,6 +9,7 @@ import sys
 sys.path.append(r'GitHub/StellarAtmosphereModelling')
 from Selection import df0
 from scipy import stats
+from scipy.integrate import trapezoid
 
 h = 6.62607015e-27  # in erg cgs
 c = 2.99792458e10  
@@ -169,10 +170,9 @@ for j in range(len(wave_binned) - 1):
     wave_binned[j] = (wave_binned[j] + wave_binned[j+1]) / 2
 wave_binned = wave_binned[:-1]
 
-
-magB = -2.5 * np.log10((np.sum(flux_binned * transmit_f[0])/np.sum(transmit_f[0])) / 632.5e-11)
-magV = -2.5 * np.log10((np.sum(flux_binned * transmit_f[1])/np.sum(transmit_f[1])) / 363.1e-11)
-magR = -2.5 * np.log10((np.sum(flux_binned * transmit_f[2])/np.sum(transmit_f[2])) / 217.7e-11)
+magB = -2.5 * np.log10((trapezoid(flux_binned * transmit_f[0])/trapezoid(transmit_f[0])) / 632.5e-11)
+magV = -2.5 * np.log10((trapezoid(flux_binned * transmit_f[1])/trapezoid(transmit_f[1])) / 363.1e-11)
+magR = -2.5 * np.log10((trapezoid(flux_binned * transmit_f[2])/trapezoid(transmit_f[2])) / 217.7e-11)
   
 print('Calculated:')
 print(f'Bmag: {magB}')
@@ -184,9 +184,9 @@ flux_phot = flux_slitloss * S
 flux_binned_phot = flux_binned * S
 fluxes_phot = [[a * S for a in fluxes_slitloss[b]] for b in range(len(fluxes_slitloss))]
 
-magB_scaled = -2.5 * np.log10((np.sum(flux_binned_phot * transmit_f[0])/np.sum(transmit_f[0])) / 632.5e-11)
-magV_scaled = -2.5 * np.log10((np.sum(flux_binned_phot * transmit_f[1])/np.sum(transmit_f[1])) / 363.1e-11)
-magR_scaled = -2.5 * np.log10((np.sum(flux_binned_phot * transmit_f[2])/np.sum(transmit_f[2])) / 217.7e-11)
+magB_scaled = -2.5 * np.log10((trapezoid(flux_binned_phot * transmit_f[0])/trapezoid(transmit_f[0])) / 632.5e-11)
+magV_scaled = -2.5 * np.log10((trapezoid(flux_binned_phot * transmit_f[1])/trapezoid(transmit_f[1])) / 363.1e-11)
+magR_scaled = -2.5 * np.log10((trapezoid(flux_binned_phot * transmit_f[2])/trapezoid(transmit_f[2])) / 217.7e-11)
 print('Scaled by B:')
 print(f'Bmag: {magB_scaled}')
 print(f'Vmag: {magV_scaled}')
