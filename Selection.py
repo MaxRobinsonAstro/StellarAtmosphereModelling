@@ -48,6 +48,13 @@ df = df.merge(df_34, on = 'Name', how = 'left')
 
 df['Name'] = df['Name'].str.strip()
 
+for i in range(len(df)):
+    if df.loc[i, 'Name'][:4] == 'TYC ':
+        df.loc[i, 'Name'] = df.loc[i, 'Name'][4:]
+        
+    if df.loc[i, 'Name'][:3] == 'HIP':
+        df.loc[i, 'Name'] = df.loc[i, 'Name'].replace(' ', '_')
+
 df['M'] = 4.83 - 2.5 * np.log10(df['L']) + df['Av']
 df['m'] = df['M'] -5 + 5 * np.log10(df['Dist'])
 
