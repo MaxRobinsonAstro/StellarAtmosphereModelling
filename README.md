@@ -13,4 +13,5 @@ After slit loss correction
 ![VIS to NIR arm after slit loss](figures/HIP_84543_VIStoNIR.png)
 VIS to NIR arm after slit loss
 
-!("C:\Users\mrobinson\GitHub\StellarAtmosphereModelling\figures\56-284-1_corrections.png")
+!(C:\Users\mrobinson\GitHub\StellarAtmosphereModelling\figures\56-284-1_corrections.png)
+!(C:\Users\mrobinson\GitHub\StellarAtmosphereModelling\figures\628-841-1_corrections.png)
