@@ -1,6 +1,4 @@
 from astroquery.eso import Eso
-import sys
-sys.path.append(r'GitHub/StellarAtmosphereModelling')
 from pathlib import Path
 
 eso = Eso()

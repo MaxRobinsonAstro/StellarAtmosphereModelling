@@ -6,6 +6,7 @@ from scipy import stats
 from scipy.integrate import trapezoid
 import pandas as pd
 import sys
+from pathlib import Path
 
 h = 6.62607015e-27  # in erg cgs
 c = 2.99792458e10  
@@ -217,11 +218,16 @@ for name in df['Name']:
         ax2.legend()
         ax1.set_title(f'{SpType} type star {name}')
     
-        plt.savefig(f"GitHub/StellarAtmosphereModelling/figures/{name}_corrections.png", bbox_inches = 'tight')
-
+        path = Path("GitHub/StellarAtmosphereModelling/figures")
+        SpType_firstletter = SpType[0]
+        
+        
+        plt.savefig(path / f"Type_{SpType_firstletter}/{name}_corrections.png", bbox_inches = 'tight')
+    """
     count += 1
-    if count > 5:
+    if count > 10:
         sys.exit()
+    """
 plt.show()
 
 
