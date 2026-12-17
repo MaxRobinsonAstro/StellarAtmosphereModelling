@@ -2,15 +2,20 @@ import requests
 import pandas as pd
 from astropy.io import fits
 import sys
-from astropy.time import Time
-
+from astropy.time import Time, TimeDelta
+import numpy as np
 
 df = pd.read_pickle('OneDrive - Maynooth University/Project/df_Iglesias.pkl')
+
+column_names = ['DIMM_UVB', 'DIMM_VIS', 'DIMM_NIR']
+df[column_names] = None
+
 count = 0
+
 for name in df['Name']:
     
     star = df.loc[df['Name'] == name].iloc[0]
-    
+
     f_UVB = star['UVB']
     f_VIS = star['VIS']
     f_NIR = star['NIR']
@@ -21,100 +26,163 @@ for name in df['Name']:
             data = s[1].data
             
             print('UVB')
-            date_obs = s[0].header['DATE-OBS']
-            print(date_obs)
             obj = s[0].header['OBJECT']
             print(obj)
-            start = Time(s[0].header['MJD-OBS'], format = 'mjd', scale = 'utc')
+            st = Time(s[0].header['HIERARCH ESO OBS START'], format = 'fits', scale = 'utc')
+            st = st.mjd
+            print(st)
+            en = Time(s[0].header['MJD-END'], format = 'mjd', scale = 'utc')
+            en = en.mjd
+            print(en)
+            
+            start = Time(st, format = 'mjd', scale = 'utc') - TimeDelta(30, format = 'sec')
             start = start.fits
             print(start)
-            end = Time(s[0].header['MJD-END'], format = 'mjd', scale = 'utc')
+            end = Time(st + (np.abs(st - en)) / 3, format = 'mjd', scale = 'utc') + TimeDelta(30, format = 'sec')
             end = end.fits
             print(end)
-            print()
-            st = s[0].header['HIERARCH ESO OBS START']
-            print(st)
-            print(s[0].header['HIERARCH ESO TPL START'])
-            print(s[0].header['HIERARCH ESO OBS EXECTIME'])
-            print(s[0].header['TEXPTIME'])
-            print()
-            airmass1 = s[0].header['HIERARCH ESO TEL AIRM START']
-            print(airmass1)
-            airmass2 = s[0].header['HIERARCH ESO TEL AIRM END']
-            print(airmass2)
-            seeing1 = s[0].header['HIERARCH ESO TEL AMBI FWHM START']
-            print(seeing1)
-            seeing2 = s[0].header['HIERARCH ESO TEL AMBI FWHM END']
-            print(seeing2)
-            print(s[0].header['HIERARCH ESO TEL IA FWHM'])
             
-            
-            response = requests.get(f'https://www.eso.org/asm/api/?from={st}Z&to={end}Z&fields=dimm_paranal-fwhm')
+            response = requests.get(f'https://www.eso.org/asm/api/?from={start}Z&to={end}Z&fields=dimm_paranal-fwhm')
             
             dimm = response.json()
+            
+            if len(dimm.get('dimm_paranal-fwhm')) != 0:
+                total = 0
+                for i in range(len(dimm.get('dimm_paranal-fwhm'))):
+                    total += dimm.get('dimm_paranal-fwhm')[i][1]
+                    print(dimm.get('dimm_paranal-fwhm')[i][1])
+                dimm_avg = total / len(dimm.get('dimm_paranal-fwhm'))
+                print()
+                print(dimm_avg)
+                print()
+                
+                df.loc[df['Name'] == name, 'DIMM_UVB'] = dimm_avg
+                
+            else:
+                st = Time(s[0].header['HIERARCH ESO OBS START'], format = 'fits', scale = 'utc')
+                en = Time(s[0].header['MJD-END'], format = 'mjd', scale = 'utc')
+                response = requests.get(f'https://www.eso.org/asm/api/?from={st.fits}Z&to={en.fits}Z&fields=dimm_paranal-fwhm')
+                
+                dimm = response.json()
+                
+                if len(dimm.get('dimm_paranal-fwhm')) != 0:
+                    total = 0
+                    for i in range(len(dimm.get('dimm_paranal-fwhm'))):
+                        total += dimm.get('dimm_paranal-fwhm')[i][1]
+                        print(dimm.get('dimm_paranal-fwhm')[i][1])
+                    dimm_avg = total / len(dimm.get('dimm_paranal-fwhm'))
+                    print()
+                    print(dimm_avg)
+                    print()
+                    
+                    df.loc[df['Name'] == name, 'DIMM_UVB'] = dimm_avg
+                
             
         with fits.open(f_VIS) as s:
             data = s[1].data
             
             print('VIS')
-            date_obs = s[0].header['DATE-OBS']
-            print(date_obs)
             obj = s[0].header['OBJECT']
             print(obj)
-            start = Time(s[0].header['MJD-OBS'], format = 'mjd', scale = 'utc')
+            st = Time(s[0].header['HIERARCH ESO OBS START'], format = 'fits', scale = 'utc')
+            st = st.mjd
+            print(st)
+            en = Time(s[0].header['MJD-END'], format = 'mjd', scale = 'utc')
+            en = en.mjd
+            print(en)
+            start = Time(st + (np.abs(st - en)) / 3, format = 'mjd', scale = 'utc') - TimeDelta(30, format = 'sec')
             start = start.fits
             print(start)
-            end = Time(s[0].header['MJD-END'], format = 'mjd', scale = 'utc')
+            end = Time(st + 2 * (np.abs(st - en)) / 3, format = 'mjd', scale = 'utc') + TimeDelta(30, format = 'sec')
             end = end.fits
             print(end)
-            print()
-            print(s[0].header['HIERARCH ESO OBS START'])
-            print(s[0].header['HIERARCH ESO TPL START'])
-            print(s[0].header['HIERARCH ESO OBS EXECTIME'])
-            print(s[0].header['TEXPTIME'])
-            print()
-            airmass1 = s[0].header['HIERARCH ESO TEL AIRM START']
-            #print(airmass1)
-            airmass2 = s[0].header['HIERARCH ESO TEL AIRM END']
-            #print(airmass2)
-            seeing1 = s[0].header['HIERARCH ESO TEL AMBI FWHM START']
-            #print(seeing1)
-            seeing2 = s[0].header['HIERARCH ESO TEL AMBI FWHM END']
-            #print(seeing2)
-            #print(s[0].header['HIERARCH ESO TEL IA FWHM'])
+            response = requests.get(f'https://www.eso.org/asm/api/?from={start}Z&to={end}Z&fields=dimm_paranal-fwhm')
+            
+            dimm = response.json()
+            
+            if len(dimm.get('dimm_paranal-fwhm')) != 0:
+                total = 0
+                for i in range(len(dimm.get('dimm_paranal-fwhm'))):
+                    total += dimm.get('dimm_paranal-fwhm')[i][1]
+                    print(dimm.get('dimm_paranal-fwhm')[i][1])
+                dimm_avg = total / len(dimm.get('dimm_paranal-fwhm'))
+                print()
+                print(dimm_avg)
+                print()
+                
+                df.loc[df['Name'] == name, 'DIMM_VIS'] = dimm_avg
+                
+            else:
+                st = Time(s[0].header['HIERARCH ESO OBS START'], format = 'fits', scale = 'utc')
+                en = Time(s[0].header['MJD-END'], format = 'mjd', scale = 'utc')
+                response = requests.get(f'https://www.eso.org/asm/api/?from={st.fits}Z&to={en.fits}Z&fields=dimm_paranal-fwhm')
+                
+                dimm = response.json()
+                
+                if len(dimm.get('dimm_paranal-fwhm')) != 0:
+                    total = 0
+                    for i in range(len(dimm.get('dimm_paranal-fwhm'))):
+                        total += dimm.get('dimm_paranal-fwhm')[i][1]
+                        print(dimm.get('dimm_paranal-fwhm')[i][1])
+                    dimm_avg = total / len(dimm.get('dimm_paranal-fwhm'))
+                    print()
+                    print(dimm_avg)
+                    print()
+                    
+                    df.loc[df['Name'] == name, 'DIMM_VIS'] = dimm_avg
             
         
         with fits.open(f_NIR) as s:
             data = s[1].data
             
             print('NIR')
-            date_obs = s[0].header['DATE-OBS']
-            print(date_obs)
             obj = s[0].header['OBJECT']
             print(obj)
-            start = Time(s[0].header['MJD-OBS'], format = 'mjd', scale = 'utc')
+            st = Time(s[0].header['HIERARCH ESO OBS START'], format = 'fits', scale = 'utc')
+            st = st.mjd
+            print(st)
+            en = Time(s[0].header['MJD-END'], format = 'mjd', scale = 'utc')
+            en = en.mjd
+            print(en)
+            start = Time(st + 2 * (np.abs(st - en)) / 3, format = 'mjd', scale = 'utc') - TimeDelta(30, format = 'sec')
             start = start.fits
-            print(start)
-            end = Time(s[0].header['MJD-END'], format = 'mjd', scale = 'utc')
+            end = Time(en, format = 'mjd', scale = 'utc') + TimeDelta(30, format = 'sec')
             end = end.fits
-            print(end)
-            print()
-            print(s[0].header['HIERARCH ESO OBS START'])
-            print(s[0].header['HIERARCH ESO TPL START'])
-            print(s[0].header['HIERARCH ESO OBS EXECTIME'])
-            print(s[0].header['TEXPTIME'])
-            print()
-            airmass1 = s[0].header['HIERARCH ESO TEL AIRM START']
-            #print(airmass1)
-            airmass2 = s[0].header['HIERARCH ESO TEL AIRM END']
-            #print(airmass2)
-            seeing1 = s[0].header['HIERARCH ESO TEL AMBI FWHM START']
-            #print(seeing1)
-            seeing2 = s[0].header['HIERARCH ESO TEL AMBI FWHM END']
-            #print(seeing2)
-            #print(s[0].header['HIERARCH ESO TEL IA FWHM'])
             
-    count += 1
-    if count >= 1:
-        sys.exit()
+            response = requests.get(f'https://www.eso.org/asm/api/?from={start}Z&to={end}Z&fields=dimm_paranal-fwhm')
+            
+            dimm = response.json()
+            
+            if len(dimm.get('dimm_paranal-fwhm')) != 0:
+                total = 0
+                for i in range(len(dimm.get('dimm_paranal-fwhm'))):
+                    total += dimm.get('dimm_paranal-fwhm')[i][1]
+                    print(dimm.get('dimm_paranal-fwhm')[i][1])
+                dimm_avg = total / len(dimm.get('dimm_paranal-fwhm'))
+                print()
+                print(dimm_avg)
+                print()
+                
+                df.loc[df['Name'] == name, 'DIMM_NIR'] = dimm_avg
+                
+            else:
+                st = Time(s[0].header['HIERARCH ESO OBS START'], format = 'fits', scale = 'utc')
+                en = Time(s[0].header['MJD-END'], format = 'mjd', scale = 'utc')
+                response = requests.get(f'https://www.eso.org/asm/api/?from={st.fits}Z&to={en.fits}Z&fields=dimm_paranal-fwhm')
+                
+                dimm = response.json()
+                
+                if len(dimm.get('dimm_paranal-fwhm')) != 0:
+                    total = 0
+                    for i in range(len(dimm.get('dimm_paranal-fwhm'))):
+                        total += dimm.get('dimm_paranal-fwhm')[i][1]
+                        print(dimm.get('dimm_paranal-fwhm')[i][1])
+                    dimm_avg = total / len(dimm.get('dimm_paranal-fwhm'))
+                    print()
+                    print(dimm_avg)
+                    print()
+                    
+                    df.loc[df['Name'] == name, 'DIMM_NIR'] = dimm_avg
+            
+    df.to_pickle('OneDrive - Maynooth University/Project/df_Iglesias.pkl')
             

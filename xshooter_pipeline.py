@@ -41,6 +41,9 @@ df = pd.read_pickle('OneDrive - Maynooth University/Project/df_Iglesias.pkl')
 
 count = 0
 
+before = []
+after = []
+
 for name in df['Name']:
     
     star = df.loc[df['Name'] == name].iloc[0]
@@ -49,9 +52,14 @@ for name in df['Name']:
     f_VIS = star['VIS']
     f_NIR = star['NIR']
     
+    dimm_UVB = star['DIMM_UVB']
+    dimm_VIS = star['DIMM_VIS']
+    dimm_NIR = star['DIMM_NIR']
+    
     waves, fluxes, e = [], [], [] #2d arrays for wavelength, flux and error
     
-    if pd.isna(f_UVB) == False and pd.isna(f_VIS) == False and pd.isna(f_NIR) == False:
+    if pd.isna(f_UVB) == False and pd.isna(f_VIS) == False and pd.isna(f_NIR) == False \
+    and pd.isna(dimm_UVB) == False and pd.isna(dimm_VIS) == False and pd.isna(dimm_NIR) == False:
 
         with fits.open(f_UVB) as s:
             data = s[1].data #data is contained in first extension
@@ -119,24 +127,23 @@ for name in df['Name']:
     
     
         airmass = (airmass2 + airmass1) / 2
-        sigma_dimm0 = (0.756 + 0.808) / 2
-        sigma_dimm1 = (0.756 + 0.808) / 2
-        sigma_dimm2 = (0.756 + 0.808 + 0.891) / 3
     
     
         fluxes_slitloss = fluxes.copy()
-        fluxes_slitloss[0] = dimm(waves[0], fluxes_slitloss[0], sigma_dimm0, airmass, 1) #applying DIMM seeing to the fluxes for different slit widths on each arm
-        fluxes_slitloss[1] = dimm(waves[1], fluxes_slitloss[1], sigma_dimm1, airmass, 0.9)
-        fluxes_slitloss[2] = dimm(waves[2], fluxes_slitloss[2], sigma_dimm2, airmass, 0.6)
+        fluxes_slitloss[0] = dimm(waves[0], fluxes_slitloss[0], dimm_UVB, airmass, 1) #applying DIMM seeing to the fluxes for different slit widths on each arm
+        fluxes_slitloss[1] = dimm(waves[1], fluxes_slitloss[1], dimm_VIS, airmass, 0.9)
+        fluxes_slitloss[2] = dimm(waves[2], fluxes_slitloss[2], dimm_NIR, airmass, 0.6)
     
         flux_slitloss = np.concatenate(fluxes_slitloss)
     
         diff1 = np.abs((fluxes[0][-1] - fluxes[1][0]) / fluxes[0][-1] * 100) #percentage difference between arms
         diff2 = np.abs((fluxes[1][-1] - fluxes[2][0]) / fluxes[1][-1] * 100)
+        before.append(diff1)
         print(f'Before Slitloss UVB-VIS: {diff1:.2f}%, VIS-NIR: {diff2:.2f}%')
     
         diff1 = np.abs((fluxes_slitloss[0][-1] - fluxes_slitloss[1][0]) / fluxes_slitloss[0][-1] * 100) #percentage difference between arms
         diff2 = np.abs((fluxes_slitloss[1][-1] - fluxes_slitloss[2][0]) / fluxes_slitloss[1][-1] * 100)
+        after.append(diff1)
         print(f'After Slitloss UVB-VIS: {diff1:.2f}%, VIS-NIR: {diff2:.2f}%')
     
         B_mag = star['BTmag']
@@ -223,6 +230,8 @@ for name in df['Name']:
         
         
         plt.savefig(path / f"Type_{SpType_firstletter}/{name}_corrections.png", bbox_inches = 'tight')
+        
+        
     """
     count += 1
     if count > 10:
@@ -230,4 +239,8 @@ for name in df['Name']:
     """
 plt.show()
 
+print(np.mean(before))
+print(np.std(before))
+print(np.mean(after))
+print(np.std(after))
 
