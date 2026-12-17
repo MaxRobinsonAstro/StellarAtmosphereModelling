@@ -43,6 +43,7 @@ count = 0
 
 before = []
 after = []
+S_array = []
 
 for name in df['Name']:
     
@@ -188,6 +189,7 @@ for name in df['Name']:
         print(f'Rmag: {magR}')
     
         S = 10**(-0.4 * (B_mag - magB))
+        S_array.append(S)
         flux_phot = flux_slitloss * S
         flux_binned_phot = flux_binned * S
         fluxes_phot = [[a * S for a in fluxes_slitloss[b]] for b in range(len(fluxes_slitloss))]
@@ -239,8 +241,8 @@ for name in df['Name']:
     """
 plt.show()
 
-print(np.mean(before))
-print(np.std(before))
-print(np.mean(after))
-print(np.std(after))
+print(f'Before Slitloss: {np.mean(before)} +- {np.std(before)}')
+print(f'After Slitloss: {np.mean(after)} +- {np.std(after)}')
 
+plt.figure(figsize = (9,5))
+plt.hist(S_array, bins = 100)
